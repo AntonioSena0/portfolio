@@ -1,5 +1,5 @@
 import { projects } from '../data/projects.js'
-import { landingPages } from '../data/landing-pages.js'
+import { thoughts } from '../data/thoughts.js'
 import { recommendations } from '../data/recommendations.js'
 
 let lang = 'pt'
@@ -25,7 +25,7 @@ const esc = (value) =>
 // sem re-render — os listeners das animações continuam valendo.
 const t = (pt, en) => `data-i18n-pt="${esc(pt)}" data-i18n-en="${esc(en)}"`
 const aria = (pt, en) => `data-aria-pt="${esc(pt)}" data-aria-en="${esc(en)}"`
-const alt = (pt, en) => `data-alt-pt="${esc(pt)}" data-alt-en="${esc(en)}`
+const alt = (pt, en) => `data-alt-pt="${esc(pt)}" data-alt-en="${esc(en)}"`
 const title = (pt, en) => `data-title-pt="${esc(pt)}" data-title-en="${esc(en)}"`
 
 export function applyLang() {
@@ -57,12 +57,13 @@ function toggleLang() {
     // sem storage: o estado vale só nesta sessão
   }
   applyLang()
+  document.dispatchEvent(new Event('langchange'))
 }
 
 const NAV_LINKS = [
   { label: { pt: 'Sobre', en: 'About' }, href: '#sobre' },
   { label: { pt: 'Projetos', en: 'Projects' }, href: '#projetos' },
-  { label: { pt: 'Designs', en: 'Designs' }, href: '#landing' },
+  { label: { pt: 'Pensamento', en: 'Thought' }, href: '#pensamento' },
   { label: { pt: 'Indicações', en: 'Recommendations' }, href: '#indicacoes' },
   { label: { pt: 'Contato', en: 'Contact' }, href: '#contato' }
 ]
@@ -77,6 +78,8 @@ const ARISTOTLE_QUOTE = {
   en: 'For we learn a craft by doing the things we do: it is by building that we become builders, and by playing the lyre that we become lyre-players.'
 }
 const ARISTOTLE_AUTHOR = { pt: 'Aristóteles, Ética a Nicômaco', en: 'Aristotle, Nicomachean Ethics' }
+
+const EMAIL = 'antonioneto.developer@gmail.com'
 
 const SKILLS = [
   'Java',
@@ -95,6 +98,8 @@ export function renderApp() {
   if (!app) return
 
   app.innerHTML = `
+    <div class="scroll-progress" aria-hidden="true"></div>
+
     <nav class="nav">
       <div class="nav-inner glass">
         <a href="#top" class="nav-mark">Antonio Sena</a>
@@ -111,14 +116,16 @@ export function renderApp() {
       ${heroSection()}
       ${aboutSection()}
       ${projectsSection()}
-      ${landingSection()}
+      ${thoughtsSection()}
       ${recommendationsSection()}
       ${contactSection()}
+      ${gameSection()}
       ${quoteSection()}
     </main>
 
     <footer class="footer">
       <p>&copy; ${new Date().getFullYear()} Antonio Sena</p>
+      <a class="footer-source" href="https://github.com/AntonioSena0/portfolio" target="_blank" rel="noopener noreferrer" ${t('Ver o código deste site', 'View this site’s source')}>Ver o código deste site</a>
     </footer>
 
     <button id="to-top" class="to-top glass" type="button" ${aria('Voltar ao topo', 'Back to top')}>
@@ -181,6 +188,10 @@ function heroSection() {
           na ETEC da Zona Leste, com interesse em arquitetura de software e
           design de sistemas.
         </p>
+        <p class="hero-hint" ${t(
+          'Passe o cursor sobre o retrato. Clique para mandar uma onda.',
+          'Move your cursor over the portrait. Click to send a wave.'
+        )}>Passe o cursor sobre o retrato. Clique para mandar uma onda.</p>
         <ul class="hero-stack">
           <li>Java</li>
           <li>Spring</li>
@@ -200,7 +211,7 @@ function aboutSection() {
   return `
     <section id="sobre" class="section">
       <header class="section-head">
-        <span class="section-num">01</span>
+        <span class="section-num" aria-hidden="true" title="1">001</span>
         <h2 ${t('Sobre', 'About')}>Sobre</h2>
       </header>
 
@@ -258,7 +269,7 @@ function projectsSection() {
   return `
     <section id="projetos" class="section">
       <header class="section-head">
-        <span class="section-num">02</span>
+        <span class="section-num" aria-hidden="true" title="2">010</span>
         <h2 ${t('Projetos', 'Projects')}>Projetos</h2>
       </header>
 
@@ -287,62 +298,11 @@ function renderProject(project, index) {
   `
 }
 
-function landingSection() {
-  return `
-    <section id="landing" class="section">
-      <header class="section-head">
-        <span class="section-num">03</span>
-        <h2>Designs</h2>
-      </header>
-
-      <p class="section-lead" ${t(
-        'Oito páginas que já desenvolvi, em HTML, CSS e JS puros. Cada uma tem um clima, uma estrutura de seções e um gesto de movimento próprio. As capturas são da primeira dobra, com o movimento congelado.',
-        'Eight pages I have built, in plain HTML, CSS and JS. Each one has its own mood, section structure and motion gesture. The captures are of the first fold, with the motion frozen.'
-      )}>
-        Oito páginas que já desenvolvi, em HTML, CSS e JS puros. Cada uma tem um clima,
-        uma estrutura de seções e um gesto de movimento próprio. As capturas são da
-        primeira dobra, com o movimento congelado.
-      </p>
-
-      <div class="landing-rail-wrap">
-        <ul class="landing-rail" tabindex="0" ${aria('Designs desenvolvidos', 'Designs portfolio')} aria-label="Designs desenvolvidos">
-          ${landingPages.map(renderLandingPage).join('')}
-        </ul>
-
-        <div class="landing-nav">
-          <button class="landing-arrow" type="button" data-dir="-1" ${aria('Design anterior', 'Previous design')}>&larr;</button>
-          <button class="landing-arrow" type="button" data-dir="1" ${aria('Próximo design', 'Next design')}>&rarr;</button>
-        </div>
-      </div>
-    </section>
-  `
-}
-
-function renderLandingPage(page) {
-  const metaPt = `${page.climate.pt} · ${page.sections.pt}`
-  const metaEn = `${page.climate.en} · ${page.sections.en}`
-
-  return `
-    <li class="landing-card glass">
-      ${page.redo ? `<span class="landing-badge" ${t(page.redo.pt, page.redo.en)}>${page.redo.pt}</span>` : ''}
-      <img class="landing-shot" src="${page.image}" ${alt(`Primeira dobra do design ${page.title}`, `First fold of the design ${page.title}`)} alt="Primeira dobra do design ${page.title}" loading="lazy" width="1200" height="750">
-      <div class="landing-body">
-        <h3 class="landing-title">${page.title}</h3>
-        <p class="landing-meta" ${t(metaPt, metaEn)}>${metaPt}</p>
-        <p class="landing-note" ${t(page.movement.pt, page.movement.en)}>${page.movement.pt}</p>
-        <ul class="project-tags landing-tags">
-          ${page.stack.map(tag => `<li>${tag}</li>`).join('')}
-        </ul>
-      </div>
-    </li>
-  `
-}
-
 function recommendationsSection() {
   return `
     <section id="indicacoes" class="section">
       <header class="section-head">
-        <span class="section-num">04</span>
+        <span class="section-num" aria-hidden="true" title="4">100</span>
         <h2 ${t('Indicações', 'Recommendations')}>Indicações</h2>
       </header>
 
@@ -374,14 +334,17 @@ function contactSection() {
   return `
     <section id="contato" class="section">
       <header class="section-head">
-        <span class="section-num">05</span>
+        <span class="section-num" aria-hidden="true" title="5">101</span>
         <h2 ${t('Contato', 'Contact')}>Contato</h2>
       </header>
 
       <ul class="contact-list">
-        <li class="contact-static">
-          <span class="contact-label" ${t('E-mail', 'Email')}>E-mail</span>
-          <span class="contact-value">antonioneto.developer@gmail.com</span>
+        <li class="contact-mail">
+          <a class="contact-link" href="mailto:${EMAIL}">
+            <span class="contact-label" ${t('E-mail', 'Email')}>E-mail</span>
+            <span class="contact-value">${EMAIL}</span>
+          </a>
+          <button class="contact-copy" type="button" data-copy="${EMAIL}" ${t('Copiar', 'Copy')}>Copiar</button>
         </li>
         <li>
           <a class="contact-link" href="https://www.linkedin.com/in/antonio-sena-neto/" target="_blank" rel="noopener noreferrer">
@@ -404,9 +367,104 @@ function quoteSection() {
   return `
     <section class="quote">
       <blockquote class="glass">
-        <p ${t(`“${ARISTOTLE_QUOTE.pt}”`, `“${ARISTOTLE_QUOTE.en}”`)}>“${ARISTOTLE_QUOTE.pt}”</p>
+        <p class="quote-text" data-only="pt">${words(`“${ARISTOTLE_QUOTE.pt}”`)}</p>
+        <p class="quote-text" data-only="en">${words(`“${ARISTOTLE_QUOTE.en}”`)}</p>
         <cite ${t(ARISTOTLE_AUTHOR.pt, ARISTOTLE_AUTHOR.en)}>${ARISTOTLE_AUTHOR.pt}</cite>
       </blockquote>
+    </section>
+  `
+}
+
+const words = (text) => text.split(' ').map((word) => `<span class="w">${esc(word)}</span>`).join(' ')
+
+// Realce mínimo de Java, linha a linha (cada linha entra em sequência).
+const JAVA_TOKENS = /(\/\/.*$)|("[^"]*")|(@\w+)|\b(record|class|final|var|new|return|if|int|void|sealed|interface|permits|switch|case|default|public|static|private|throw|enum|extends|abstract)\b|\b([A-Z]\w*)\b/g
+
+export function highlightJava(code) {
+  return code
+    .split('\n')
+    .map((line, index) => {
+      let html = ''
+      let last = 0
+      line.replace(JAVA_TOKENS, (match, comment, string, annotation, keyword, type, offset) => {
+        html += esc(line.slice(last, offset))
+        const kind = comment ? 'c' : string ? 's' : annotation ? 'a' : keyword ? 'k' : 't'
+        html += `<span class="tok-${kind}">${esc(match)}</span>`
+        last = offset + match.length
+        return match
+      })
+      html += esc(line.slice(last))
+      return `<span class="code-line" style="--i:${index}">${html || ' '}</span>`
+    })
+    .join('\n')
+}
+
+function thoughtsSection() {
+  return `
+    <section id="pensamento" class="section">
+      <header class="section-head">
+        <span class="section-num" aria-hidden="true" title="3">011</span>
+        <h2 ${t('Pensamento', 'Thought')}>Pensamento</h2>
+      </header>
+
+      <p class="section-lead" ${t(
+        'Filosofia é o que eu leio quando não estou programando, e quase sempre volto ao código com uma ideia nova. Seis pensadores, seis princípios que uso todo dia. Escolha um.',
+        'Philosophy is what I read when I am not programming, and I almost always come back to code with a new idea. Six thinkers, six principles I use every day. Pick one.'
+      )}>
+        Filosofia é o que eu leio quando não estou programando, e quase sempre volto ao
+        código com uma ideia nova. Seis pensadores, seis princípios que uso todo dia. Escolha um.
+      </p>
+
+      <div class="thoughts">
+        <div class="thought-tabs" role="tablist" ${aria('Pensadores', 'Thinkers')} aria-label="Pensadores">
+          ${thoughts
+            .map(
+              (item, index) => `
+            <button class="thought-tab" type="button" role="tab" id="thought-tab-${index}" aria-controls="thought-panel" aria-selected="${index === 0}" tabindex="${index === 0 ? 0 : -1}" data-index="${index}">
+              <span class="thought-when" ${t(item.when.pt, item.when.en)}>${item.when.pt}</span>
+              <span class="thought-who" ${t(item.who, item.whoEn)}>${item.who}</span>
+            </button>`
+            )
+            .join('')}
+        </div>
+
+        <article class="thought-panel glass" id="thought-panel" role="tabpanel" aria-labelledby="thought-tab-0">
+          <blockquote class="thought-quote"><p></p></blockquote>
+          <p class="thought-bridge"><strong class="thought-idea"></strong> <span class="thought-text"></span></p>
+          <pre class="thought-code"><code></code></pre>
+        </article>
+      </div>
+    </section>
+  `
+}
+
+
+function gameSection() {
+  return `
+    <section id="intervalo" class="section">
+      <header class="section-head">
+        <span class="section-num" aria-hidden="true" title="6">110</span>
+        <h2 ${t('Intervalo', 'Break')}>Intervalo</h2>
+      </header>
+
+      <p class="section-lead" ${t(
+        'Eu gosto de Jogos de plataforma em pixel art, então eu fiz um para cá: pule os bugs ou caia em cima deles, junte bits e veja o placar em binário. Espaço ou ↑ pulam, e dá para pular de novo no ar.',
+        'I like pixel-art platformers, so I made one for here: jump over bugs or land on them, collect bits and watch the score in binary. Space or ↑ jumps, and you can jump again in mid-air.'
+      )}>
+        Eu gosto de Jogos de plataforma em pixel art, então eu fiz um para cá: pule os bugs ou caia em cima deles, junte bits e veja o placar em binário.
+        Espaço ou ↑ pulam, e dá para pular de novo no ar.
+      </p>
+
+      <div class="game glass">
+        <canvas class="game-canvas" tabindex="0" role="img" ${aria(
+          'Jogo de plataforma: clique ou pressione Espaço para pular',
+          'Platform game: click or press Space to jump'
+        )}></canvas>
+        <dl class="game-hud">
+          <div><dt ${t('Placar', 'Score')}>Placar</dt><dd class="game-score" aria-live="polite">0b0 (0)</dd></div>
+          <div><dt ${t('Recorde', 'Best')}>Recorde</dt><dd class="game-best">0b0 (0)</dd></div>
+        </dl>
+      </div>
     </section>
   `
 }

@@ -17,3 +17,10 @@ npm-debug.log*
 coverage/
 tmp/
 .freebuff
+
+# ferramentas de IA / anotações locais (fora do site)
+.claude/
+CLAUDE.md
+AGENTS.md
+/docs/
+.superpowers/

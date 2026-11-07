@@ -29,6 +29,24 @@ function buildDotSprite(size = 24) {
   return canvas
 }
 
+// Perto do cursor, cada ponto vira um caractere: código e alfabeto grego.
+const GLYPHS = ['λ', 'φ', 'Ψ', 'Σ', 'π', '∴', '∀', '∃', '{', '}', ';', '0', '1', '<', '>', '=', '/', '*']
+
+function buildGlyphSprites(size = 32) {
+  return GLYPHS.map((glyph) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = size
+    canvas.height = size
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff'
+    ctx.font = `500 ${size * 0.78}px 'JetBrains Mono Variable', ui-monospace, monospace`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(glyph, size / 2, size / 2 + 1)
+    return canvas
+  })
+}
+
 function loadImage(src) {
   return new Promise((resolve) => {
     const image = new Image()
@@ -44,6 +62,7 @@ export function createHeroIntro(canvas, options = {}) {
   const ctx = canvas.getContext('2d')
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const sprite = buildDotSprite()
+  let glyphs = null
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
   let width = 0
@@ -54,15 +73,27 @@ export function createHeroIntro(canvas, options = {}) {
   let ready = false
   let startTime = 0
   let rafId = 0
+  let running = false
+  let visible = true
+
+  // Fase viva (depois da intro): física de mola com repulsão do cursor.
+  const pointer = { x: -9999, y: -9999, active: false }
+  const waves = []
+  const RADIUS = 120
 
   const fired = new Set()
 
+  // O retrato fica centrado na área do nome, acima do texto do hero.
   function heroBox() {
-    const size = Math.min(height * 0.66, width * 0.52, 470)
+    const main = document.querySelector('.hero-main')
+    const bounds = canvas.getBoundingClientRect()
+    const rect = main ? main.getBoundingClientRect() : bounds
+    const centerY = rect.top - bounds.top + rect.height / 2
+    const size = Math.min(rect.height * 0.98, width * 0.6, 520)
     return {
       size,
       x: (width - size) / 2,
-      y: (height - size) / 2
+      y: centerY - size / 2
     }
   }
 
@@ -157,17 +188,18 @@ export function createHeroIntro(canvas, options = {}) {
         const distance = Math.sqrt(nx * nx + ny * ny)
         if (distance > 1) continue
 
-        const falloff = 1 - Math.max(0, (distance - 0.66) / 0.34) * 0.95
+        const falloff = 1 - Math.max(0, (distance - 0.6) / 0.4) * 0.97
         if (falloff <= 0.05) continue
 
-        const tone = Math.pow(luminance, 1.05)
+        const tone = Math.pow(luminance, 1.4)
 
         points.push({
           x: box.x + (x / res) * box.size,
           y: box.y + (y / res) * box.size,
-          alpha: (0.24 + tone * 0.72) * falloff,
+          alpha: (0.1 + tone * 0.9) * falloff,
           radius: 0.85 + tone * 0.75,
-          delay: rand(0, 0.45)
+          delay: rand(0, 0.45),
+          tone
         })
       }
     }
@@ -202,7 +234,16 @@ export function createHeroIntro(canvas, options = {}) {
         dy: Math.sin(angle),
         radius: point.radius,
         alpha: point.alpha,
-        delay: point.delay
+        delay: point.delay,
+        tone: point.tone,
+        x: point.x,
+        y: point.y,
+        ox: 0,
+        oy: 0,
+        ovx: 0,
+        ovy: 0,
+        phase: rand(0, Math.PI * 2),
+        glyph: (Math.random() * GLYPHS.length) | 0
       }
     })
 
@@ -257,8 +298,7 @@ export function createHeroIntro(canvas, options = {}) {
         x = outwardX + (particle.px - outwardX) * eased
         y = outwardY + (particle.py - outwardY) * eased
         radius = 1.05 + (particle.radius - 1.05) * eased
-        alpha = (1 - 0.35 * (1 - eased)) * 0.55 + particle.alpha * eased * 0.9
-        alpha = Math.min(1, alpha)
+        alpha = 0.65 + (particle.alpha - 0.65) * eased
       }
 
       if (disperse > 0) {
@@ -279,8 +319,92 @@ export function createHeroIntro(canvas, options = {}) {
     ctx.globalAlpha = 1
   }
 
+  // Cada partícula guarda um deslocamento (ox, oy) em relação ao lugar no
+  // retrato; o cursor e as ondas de clique empurram, a mola traz de volta.
+  function drawLive(time) {
+    if (!glyphs) glyphs = buildGlyphSprites()
+
+    for (let i = waves.length - 1; i >= 0; i -= 1) {
+      waves[i].r += 14
+      if (waves[i].r > waves[i].max) waves.splice(i, 1)
+    }
+
+    const r2 = RADIUS * RADIUS
+
+    for (const particle of particles) {
+      const breathe = Math.sin(time * 1.2 + particle.phase) * 0.6
+      const homeX = particle.px + breathe
+      const homeY = particle.py + Math.cos(time * 0.9 + particle.phase) * 0.6
+
+      let near = 0
+
+      if (pointer.active && !reduced) {
+        const dx = homeX + particle.ox - pointer.x
+        const dy = homeY + particle.oy - pointer.y
+        const d2 = dx * dx + dy * dy
+        if (d2 < r2) {
+          const d = Math.sqrt(d2) || 1
+          near = 1 - d / RADIUS
+          const push = near * near * 3.2
+          particle.ovx += (dx / d) * push
+          particle.ovy += (dy / d) * push
+        }
+      }
+
+      for (const wave of waves) {
+        const dx = homeX + particle.ox - wave.x
+        const dy = homeY + particle.oy - wave.y
+        const d = Math.hypot(dx, dy) || 1
+        const band = 1 - Math.abs(d - wave.r) / 36
+        if (band > 0) {
+          const push = band * 4 * (1 - wave.r / wave.max)
+          particle.ovx += (dx / d) * push
+          particle.ovy += (dy / d) * push
+        }
+      }
+
+      particle.ovx = (particle.ovx - particle.ox * 0.045) * 0.86
+      particle.ovy = (particle.ovy - particle.oy * 0.045) * 0.86
+      particle.ox += particle.ovx
+      particle.oy += particle.ovy
+
+      let x = homeX + particle.ox
+      let y = homeY + particle.oy
+      let alpha = particle.alpha
+      let radius = particle.radius
+
+      if (disperse > 0) {
+        const local = Math.max(0, Math.min(1, (disperse - particle.delay * 0.35) / (1 - particle.delay * 0.35)))
+        const spread = local * local * (3 - 2 * local)
+        x += particle.dx * spread * 340
+        y += particle.dy * spread * 340
+        alpha *= 1 - spread
+        radius *= 1 - spread * 0.55
+      }
+
+      if (alpha <= 0.02) continue
+
+      const offset = Math.abs(particle.ox) + Math.abs(particle.oy)
+      ctx.globalAlpha = Math.min(1, alpha)
+
+      if (near > 0.15 || offset > 6) {
+        const size = 5 + particle.tone * 6 + Math.min(offset, 30) * 0.12
+        ctx.drawImage(glyphs[particle.glyph], x - size / 2, y - size / 2, size, size)
+      } else {
+        ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2)
+      }
+    }
+
+    ctx.globalAlpha = 1
+  }
+
   function render(time) {
     ctx.clearRect(0, 0, width, height)
+
+    if (fired.has('done') && particles.length) {
+      drawLive(time)
+      return
+    }
 
     if (time < TIMES.drop) {
       drawFallingDot(time)
@@ -308,8 +432,59 @@ export function createHeroIntro(canvas, options = {}) {
     if (time >= TIMES.done) fire('done', onDone)
 
     render(time)
+
+    // Fora da tela (ou aba oculta), o loop para — volta quando reaparece.
+    if (fired.has('done') && (!visible || document.hidden)) {
+      running = false
+      return
+    }
     rafId = requestAnimationFrame(loop)
   }
+
+  function wake() {
+    if (running || reduced || !ready || !startTime) return
+    running = true
+    rafId = requestAnimationFrame(loop)
+  }
+
+  function toLocal(event) {
+    const rect = canvas.getBoundingClientRect()
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top }
+  }
+
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      const point = toLocal(event)
+      pointer.x = point.x
+      pointer.y = point.y
+      pointer.active = true
+    },
+    { passive: true }
+  )
+  document.addEventListener('pointerleave', () => {
+    pointer.active = false
+  })
+
+  const hero = canvas.closest('.hero')
+  if (hero) {
+    hero.addEventListener('pointerdown', (event) => {
+      if (!fired.has('done') || event.target.closest('a, button')) return
+      const point = toLocal(event)
+      waves.push({ x: point.x, y: point.y, r: 0, max: Math.max(width, height) * 0.6 })
+    })
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible) wake()
+    }).observe(canvas)
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) wake()
+  })
 
   async function start() {
     image = await loadImage(PHOTO_SRC)
@@ -327,6 +502,7 @@ export function createHeroIntro(canvas, options = {}) {
     }
 
     startTime = performance.now()
+    running = true
     rafId = requestAnimationFrame(loop)
   }
 
@@ -337,7 +513,7 @@ export function createHeroIntro(canvas, options = {}) {
       if (!ready) return
       resize()
       if (particles.length) buildParticles()
-      render(99)
+      if (!running) render(99)
     }, 180)
   })
 
@@ -350,6 +526,7 @@ export function createHeroIntro(canvas, options = {}) {
   return {
     setDisperse(value) {
       disperse = Math.max(0, Math.min(1, value))
+      if (reduced && ready) render(99)
     },
     destroy() {
       cancelAnimationFrame(rafId)

@@ -2,7 +2,10 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createHeroIntro } from './particles.js'
 import { recommendations } from '../data/recommendations.js'
-import { pickText } from './ui.js'
+import { pickText, highlightJava } from './ui.js'
+import { thoughts } from '../data/thoughts.js'
+import { initScrollRunner } from './pixel.js'
+import { initGame } from './game.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -10,58 +13,155 @@ export function initAnimations(lenis) {
   initCursor()
   initHero()
   initReveals()
+  initHeadings()
   initTilt()
   initAnchors(lenis)
   initToTop(lenis)
-  initLandingRail()
+  initThoughts()
+  initQuote()
+  initActiveNav()
+  initMagnetic()
+  initCopy()
   initRecommendationModal(lenis)
   initResumeModal(lenis)
+  initGame()
+  initScrollRunner()
+  greet()
 }
 
-// Carrossel horizontal dos designs: rolagem com snap, setas e teclado.
-function initLandingRail() {
-  const rail = document.querySelector('.landing-rail')
-  if (!rail) return
+// Pensamento: abas acessíveis (setas, Home/End). Trocar de pensador refaz
+// o painel e o código entra linha a linha, como se estivesse sendo digitado.
+function initThoughts() {
+  const tabs = [...document.querySelectorAll('.thought-tab')]
+  const panel = document.getElementById('thought-panel')
+  if (!tabs.length || !panel) return
 
-  const nav = document.querySelector('.landing-nav')
-  const prev = nav ? nav.querySelector('[data-dir="-1"]') : null
-  const next = nav ? nav.querySelector('[data-dir="1"]') : null
+  const quote = panel.querySelector('.thought-quote p')
+  const idea = panel.querySelector('.thought-idea')
+  const text = panel.querySelector('.thought-text')
+  const code = panel.querySelector('.thought-code code')
+  let current = 0
 
-  const step = () => {
-    const card = rail.querySelector('.landing-card')
-    if (!card) return rail.clientWidth * 0.8
-    const gap = Number.parseFloat(window.getComputedStyle(rail).columnGap) || 16
-    return card.offsetWidth + gap
+  const fill = () => {
+    const item = thoughts[current]
+    quote.textContent = `“${pickText(item.quote)}”`
+    idea.textContent = `${pickText(item.idea)}.`
+    text.textContent = pickText(item.bridge)
+    code.innerHTML = highlightJava(item.code)
   }
 
-  const update = () => {
-    const max = rail.scrollWidth - rail.clientWidth - 1
-    if (prev) prev.disabled = rail.scrollLeft <= 1
-    if (next) next.disabled = rail.scrollLeft >= max
+  const select = (index, focus) => {
+    current = (index + tabs.length) % tabs.length
+    tabs.forEach((tab, i) => {
+      const active = i === current
+      tab.setAttribute('aria-selected', String(active))
+      tab.tabIndex = active ? 0 : -1
+    })
+    panel.setAttribute('aria-labelledby', tabs[current].id)
+    if (focus) tabs[current].focus()
+
+    fill()
+    panel.classList.remove('is-typing')
+    void panel.offsetWidth
+    panel.classList.add('is-typing')
+    gsap.fromTo(quote, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' })
   }
 
-  const move = (dir) => {
-    rail.scrollBy({ left: dir * step(), behavior: 'smooth' })
-  }
-
-  if (prev) prev.addEventListener('click', () => move(-1))
-  if (next) next.addEventListener('click', () => move(1))
-
-  rail.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight') {
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(index))
+    tab.addEventListener('keydown', (event) => {
+      const keys = { ArrowRight: current + 1, ArrowDown: current + 1, ArrowLeft: current - 1, ArrowUp: current - 1, Home: 0, End: tabs.length - 1 }
+      if (!(event.key in keys)) return
       event.preventDefault()
-      move(1)
-    }
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      move(-1)
-    }
+      select(keys[event.key], true)
+    })
   })
 
-  rail.addEventListener('scroll', update, { passive: true })
-  window.addEventListener('resize', update)
-  window.addEventListener('load', update)
-  update()
+  document.addEventListener('langchange', fill)
+  fill()
+
+  // O primeiro código só é "digitado" quando o painel aparece na tela.
+  ScrollTrigger.create({
+    trigger: panel,
+    start: 'top 75%',
+    once: true,
+    onEnter: () => panel.classList.add('is-typing')
+  })
+}
+
+// A citação final acende palavra por palavra conforme a rolagem.
+function initQuote() {
+  document.querySelectorAll('.quote-text').forEach((paragraph) => {
+    gsap.fromTo(
+      paragraph.querySelectorAll('.w'),
+      { opacity: 0.14 },
+      {
+        opacity: 1,
+        stagger: 0.1,
+        ease: 'none',
+        scrollTrigger: { trigger: '.quote', start: 'top 80%', end: 'center 45%', scrub: true }
+      }
+    )
+  })
+}
+
+function initActiveNav() {
+  document.querySelectorAll('.nav-links a').forEach((link) => {
+    const section = document.querySelector(link.getAttribute('href'))
+    if (!section) return
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 50%',
+      end: 'bottom 50%',
+      onToggle: (self) => link.classList.toggle('is-active', self.isActive)
+    })
+  })
+}
+
+// Botões puxados de leve pelo cursor.
+function initMagnetic() {
+  if (window.matchMedia('(hover: none), (prefers-reduced-motion: reduce)').matches) return
+
+  document.querySelectorAll('.btn, .nav-lang, .to-top, .contact-copy').forEach((element) => {
+    element.addEventListener('pointermove', (event) => {
+      const rect = element.getBoundingClientRect()
+      gsap.to(element, {
+        x: (event.clientX - rect.left - rect.width / 2) * 0.25,
+        y: (event.clientY - rect.top - rect.height / 2) * 0.35,
+        duration: 0.4,
+        ease: 'power3.out'
+      })
+    })
+    element.addEventListener('pointerleave', () => {
+      gsap.to(element, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' })
+    })
+  })
+}
+
+function initCopy() {
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const done = document.documentElement.lang === 'en' ? 'Copied' : 'Copiado'
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy)
+        button.textContent = done
+      } catch (error) {
+        window.location.href = `mailto:${button.dataset.copy}`
+        return
+      }
+      window.setTimeout(() => {
+        button.textContent = document.documentElement.lang === 'en' ? 'Copy' : 'Copiar'
+      }, 1800)
+    })
+  })
+}
+
+function greet() {
+  console.log(
+    '%cΓνῶθι σεαυτόν — conhece-te a ti mesmo.\n%cCódigo deste site: https://github.com/AntonioSena0/portfolio',
+    'font: 16px Georgia, serif; color: #f4f4f4',
+    'font: 12px monospace; color: #8f8f8f'
+  )
 }
 
 // Overlay genérico: fundo escuro, painel com animação, fecha por ✕, clique
@@ -70,7 +170,10 @@ function createOverlay(modal, lenis) {
   const panel = modal.querySelector('.modal-panel')
   const backdrop = modal.querySelector('.modal-backdrop')
 
+  let opener = null
+
   const open = () => {
+    opener = document.activeElement
     modal.hidden = false
     document.body.classList.add('is-locked')
     if (lenis) lenis.stop()
@@ -81,6 +184,8 @@ function createOverlay(modal, lenis) {
       { opacity: 0, y: 26, scale: 0.97 },
       { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'power3.out' }
     )
+    const closeButton = modal.querySelector('.modal-close')
+    if (closeButton) closeButton.focus()
   }
 
   const close = () => {
@@ -95,6 +200,7 @@ function createOverlay(modal, lenis) {
         modal.hidden = true
         document.body.classList.remove('is-locked')
         if (lenis) lenis.start()
+        if (opener && opener.focus) opener.focus()
       }
     })
     gsap.to(backdrop, { opacity: 0, duration: 0.25, ease: 'power2.in' })
@@ -105,7 +211,13 @@ function createOverlay(modal, lenis) {
   })
 
   window.addEventListener('keydown', (event) => {
+    if (modal.hidden) return
     if (event.key === 'Escape') close()
+    if (event.key === 'Tab') {
+      event.preventDefault()
+      const closeButton = modal.querySelector('.modal-close')
+      if (closeButton) closeButton.focus()
+    }
   })
 
   return { open, close }
@@ -210,16 +322,14 @@ function initCursor() {
     dot.style.transform = `translate(${dotPos.x}px, ${dotPos.y}px) translate(-50%, -50%)`
   })
 
-  const targets = document.querySelectorAll('a, button, .project')
-  targets.forEach((element) => {
-    element.addEventListener('pointerenter', () => {
-      gsap.to(dot, { scale: 2.6, borderColor: 'rgba(255,255,255,0.9)', duration: 0.35, ease: 'power3.out' })
-      gsap.to(glow, { opacity: 0.5, scale: 1.25, duration: 0.5, ease: 'power3.out' })
-    })
-    element.addEventListener('pointerleave', () => {
-      gsap.to(dot, { scale: 1, borderColor: 'rgba(255,255,255,0.55)', duration: 0.35, ease: 'power3.out' })
-      gsap.to(glow, { opacity: 0.28, scale: 1, duration: 0.5, ease: 'power3.out' })
-    })
+  // Sobre algo clicável a bolinha cresce e vira uma lente que desfoca o que
+  // está embaixo. O tamanho muda por classe (CSS), porque o transform é do ticker.
+  const CLICKABLE = 'a, button, [role="tab"], .game-canvas, .project'
+  window.addEventListener('pointerover', (event) => {
+    const active = Boolean(event.target.closest && event.target.closest(CLICKABLE))
+    if (dot.classList.contains('is-hover') === active) return
+    dot.classList.toggle('is-hover', active)
+    gsap.to(glow, { opacity: active ? 0.5 : 0.28, duration: 0.5, ease: 'power3.out' })
   })
 }
 
@@ -273,7 +383,7 @@ function initHero() {
 }
 
 function initReveals() {
-  const elements = document.querySelectorAll('.section-head, .about-text > p, .about-card, .about-actions .btn, .project, .landing-rail-wrap, .recommendation, .contact-list li, .quote blockquote')
+  const elements = document.querySelectorAll('.section-lead, .about-text > p, .about-card, .project, .thoughts, .recommendation, .contact-list li')
 
   elements.forEach((element) => {
     gsap.from(element, {
@@ -287,6 +397,42 @@ function initReveals() {
         once: true
       }
     })
+  })
+}
+
+// Títulos sobem de dentro de uma máscara e a régua do cabeçalho se desenha.
+function initHeadings() {
+  document.querySelectorAll('.section-head').forEach((head) => {
+    ScrollTrigger.create({
+      trigger: head,
+      start: 'top 85%',
+      once: true,
+      onEnter: () => {
+        head.classList.add('is-in')
+        decode(head.querySelector('h2'))
+      }
+    })
+  })
+}
+
+// O título chega em binário e se decodifica da esquerda para a direita.
+function decode(element) {
+  if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const final = element.textContent
+  const state = { p: 0 }
+  gsap.to(state, {
+    p: 1,
+    duration: 1.1,
+    ease: 'power2.out',
+    onUpdate: () => {
+      const solved = Math.floor(state.p * final.length)
+      element.textContent =
+        final.slice(0, solved) +
+        [...final.slice(solved)].map((char) => (char === ' ' ? ' ' : Math.random() < 0.5 ? '0' : '1')).join('')
+    },
+    onComplete: () => {
+      element.textContent = final
+    }
   })
 }
 

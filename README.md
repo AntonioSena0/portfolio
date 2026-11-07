@@ -20,12 +20,23 @@ Site pessoal de Antonio Sena, desenvolvedor back-end Java.
 | [Orbit](https://github.com/AntonioSena0/Orbit) | Java, Spring, TypeScript, Next.js, Docker |
 | [Glint](https://github.com/AntonioSena0/Glint) | Laravel, Blade, JavaScript |
 
-## Designs
+## Pensamento
 
-A seção **Designs** mostra as oito landing pages que já foram desenvolvidas — HTML, CSS e
-JS puros, sem build — em carrossel horizontal, com uma captura da primeira dobra de cada uma
-(`public/media/landing/`) e o gesto de movimento próprio de cada design. As capturas são geradas
-com o navegador em modo headless e `prefers-reduced-motion`, para o layout sair no estado final.
+A seção **Pensamento** liga seis filósofos (Sócrates, Platão, Aristóteles, Porfírio, Santo Agostinho e
+São Tomás de Aquino) a princípios de programação, com um trecho de Java para cada um. Os textos ficam em
+`src/data/thoughts.js`.
+
+## Retrato em partículas
+
+O retrato do topo é desenhado em canvas a partir de `public/media/portrait-crop.jpg`. Depois da
+intro, os pontos reagem ao cursor (viram caracteres de código e letras gregas) e um clique manda
+uma onda. O loop pausa quando o topo sai da tela.
+
+## Intervalo e pixel art
+
+Um jogo de plataforma em pixel art 1-bit (`src/modules/game.js`): pule ou esmague bugs, junte bits,
+placar em binário. Os sprites ficam em `src/modules/pixel.js`, que também desenha o personagem que
+corre sobre a barra de leitura no rodapé da tela.
 
 ## Indicações
 
