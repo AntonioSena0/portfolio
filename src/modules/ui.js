@@ -68,9 +68,19 @@ const NAV_LINKS = [
   { label: { pt: 'Contato', en: 'Contact' }, href: '#contato' }
 ]
 
-const RESUME = {
-  pdf: encodeURI('/docs/Currículo Antonio Sena.pdf'),
-  docx: encodeURI('/docs/Currículo Antonio Sena.docx')
+export const RESUME = {
+  pt: {
+    pdf: '/docs/resume-pt.pdf',
+    docx: '/docs/resume-pt.docx',
+    pdfName: 'Curriculo-Antonio-Sena.pdf',
+    docxName: 'Curriculo-Antonio-Sena.docx'
+  },
+  en: {
+    pdf: '/docs/resume-en.pdf',
+    docx: '/docs/resume-en.docx',
+    pdfName: 'Antonio-Sena-Resume.pdf',
+    docxName: 'Antonio-Sena-Resume.docx'
+  }
 }
 
 const ARISTOTLE_QUOTE = {
@@ -150,12 +160,46 @@ export function renderApp() {
       <div class="modal-panel modal-panel--doc glass" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="resume-modal-name">
         <button class="modal-close" type="button" ${aria('Fechar', 'Close')} data-modal-close>&times;</button>
         <cite class="modal-name" id="resume-modal-name" ${t('Currículo Antonio Sena', 'Antonio Sena — Résumé')}>Currículo Antonio Sena</cite>
-        <p class="modal-role" ${t(
-          'Somente leitura — sem ferramentas de edição. Para levar o arquivo, use Baixar PDF.',
-          'Read-only — no editing tools. To take the file with you, use Download PDF.'
-        )}>Somente leitura — sem ferramentas de edição. Para levar o arquivo, use Baixar PDF.</p>
+        <div class="resume-toolbar">
+          <p class="modal-role" ${t('Somente leitura — sem ferramentas de edição.', 'Read-only — no editing tools.')}>Somente leitura — sem ferramentas de edição.</p>
+          <div class="resume-langs" role="group" ${aria('Idioma do currículo', 'Résumé language')}>
+            <button class="resume-lang" type="button" data-resume-lang="pt" aria-pressed="true" ${aria('Ver currículo em português', 'View résumé in Portuguese')}>PT</button>
+            <button class="resume-lang" type="button" data-resume-lang="en" aria-pressed="false" ${aria('Ver currículo em inglês', 'View résumé in English')}>EN</button>
+          </div>
+        </div>
         <div class="resume-modal-frame">
-          <iframe src="${RESUME.pdf}#toolbar=0&navpanes=0" ${title('Currículo de Antonio Sena', "Antonio Sena's résumé")} loading="lazy"></iframe>
+          <iframe ${title('Currículo de Antonio Sena', "Antonio Sena's résumé")} loading="lazy"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal resume-download-modal" id="resume-download-modal" hidden>
+      <div class="modal-backdrop" data-modal-close></div>
+      <div class="modal-panel modal-panel--download glass" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="resume-download-title">
+        <button class="modal-close" type="button" ${aria('Fechar', 'Close')} data-modal-close>&times;</button>
+        <h3 class="modal-title" id="resume-download-title" ${t('Baixar currículo', 'Download résumé')}>Baixar currículo</h3>
+        <p class="modal-sub" ${t('Escolha em qual idioma você quer baixar o currículo.', 'Choose which language you want to download the résumé in.')}>Escolha em qual idioma você quer baixar o currículo.</p>
+        <div class="resume-download-options">
+          <div class="resume-download-option glass">
+            <div>
+              <span class="resume-download-lang">Português</span>
+              <span class="resume-download-note">PT-BR</span>
+            </div>
+            <div class="resume-download-links">
+              <a class="btn" href="${RESUME.pt.pdf}" download="${RESUME.pt.pdfName}" ${aria('Baixar currículo em português em PDF', 'Download résumé in Portuguese as PDF')}>PDF</a>
+              <a class="btn btn-ghost" href="${RESUME.pt.docx}" download="${RESUME.pt.docxName}" ${aria('Baixar currículo em português em DOCX', 'Download résumé in Portuguese as DOCX')}>DOCX</a>
+            </div>
+          </div>
+          <div class="resume-download-option glass">
+            <div>
+              <span class="resume-download-lang">English</span>
+              <span class="resume-download-note">EN</span>
+            </div>
+            <div class="resume-download-links">
+              <a class="btn" href="${RESUME.en.pdf}" download="${RESUME.en.pdfName}" ${aria('Baixar currículo em inglês em PDF', 'Download résumé in English as PDF')}>PDF</a>
+              <a class="btn btn-ghost" href="${RESUME.en.docx}" download="${RESUME.en.docxName}" ${aria('Baixar currículo em inglês em DOCX', 'Download résumé in English as DOCX')}>DOCX</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -243,9 +287,8 @@ function aboutSection() {
           </p>
 
           <div class="about-actions">
-            <button class="btn" type="button" data-open-resume ${t('Ver PDF', 'View PDF')}>Ver PDF</button>
-            <a class="btn btn-ghost" href="${RESUME.pdf}" download ${t('Baixar PDF', 'Download PDF')}>Baixar PDF</a>
-            <a class="btn btn-ghost" href="${RESUME.docx}" download ${t('Baixar DOCX', 'Download DOCX')}>Baixar DOCX</a>
+            <button class="btn" type="button" data-open-resume ${t('Ver currículo', 'View résumé')}>Ver currículo</button>
+            <button class="btn btn-ghost" type="button" data-open-resume-download ${t('Baixar currículo', 'Download résumé')}>Baixar currículo</button>
           </div>
         </div>
 

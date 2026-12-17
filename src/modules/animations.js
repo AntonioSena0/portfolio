@@ -2,7 +2,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { createHeroIntro } from './particles.js'
 import { recommendations } from '../data/recommendations.js'
-import { pickText, highlightJava } from './ui.js'
+import { pickText, highlightJava, RESUME } from './ui.js'
 import { thoughts } from '../data/thoughts.js'
 import { initScrollRunner } from './pixel.js'
 import { initGame } from './game.js'
@@ -214,9 +214,16 @@ function createOverlay(modal, lenis) {
     if (modal.hidden) return
     if (event.key === 'Escape') close()
     if (event.key === 'Tab') {
+      const focusable = [...modal.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])')].filter(
+        (element) => !element.hidden && element.offsetParent !== null
+      )
+      if (!focusable.length) return
       event.preventDefault()
-      const closeButton = modal.querySelector('.modal-close')
-      if (closeButton) closeButton.focus()
+      const index = focusable.indexOf(document.activeElement)
+      const next = event.shiftKey
+        ? index <= 0 ? focusable.length - 1 : index - 1
+        : index === -1 || index === focusable.length - 1 ? 0 : index + 1
+      focusable[next].focus()
     }
   })
 
@@ -258,7 +265,24 @@ function initResumeModal(lenis) {
   if (!modal) return
 
   const overlay = createOverlay(modal, lenis)
+  const downloadModal = document.getElementById('resume-download-modal')
+  const downloadOverlay = downloadModal ? createOverlay(downloadModal, lenis) : null
   const frame = modal.querySelector('.resume-modal-frame iframe')
+  const langButtons = [...modal.querySelectorAll('[data-resume-lang]')]
+  const pageLang = () => (document.documentElement.lang === 'en' ? 'en' : 'pt')
+
+  const setResumeLang = (next) => {
+    const resumeLang = next === 'en' ? 'en' : 'pt'
+    langButtons.forEach((button) => {
+      const active = button.dataset.resumeLang === resumeLang
+      button.classList.toggle('is-active', active)
+      button.setAttribute('aria-pressed', String(active))
+    })
+    if (frame) {
+      const src = `${RESUME[resumeLang].pdf}#toolbar=0&navpanes=0`
+      if (frame.getAttribute('src') !== src) frame.setAttribute('src', src)
+    }
+  }
 
   const fitFrame = () => {
     if (!frame) return
@@ -268,12 +292,29 @@ function initResumeModal(lenis) {
 
   window.addEventListener('resize', fitFrame)
 
+  langButtons.forEach((button) => {
+    button.addEventListener('click', () => setResumeLang(button.dataset.resumeLang))
+  })
+
   document.querySelectorAll('[data-open-resume]').forEach((button) => {
     button.addEventListener('click', () => {
+      setResumeLang(pageLang())
       overlay.open()
       fitFrame()
     })
   })
+
+  document.querySelectorAll('[data-open-resume-download]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (downloadOverlay) downloadOverlay.open()
+    })
+  })
+
+  if (downloadModal && downloadOverlay) {
+    downloadModal.querySelectorAll('a[download]').forEach((link) => {
+      link.addEventListener('click', () => downloadOverlay.close())
+    })
+  }
 }
 
 function initAnchors(lenis) {
