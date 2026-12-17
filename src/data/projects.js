@@ -26,10 +26,10 @@ export const projects = [
     name: 'devup',
     title: 'DevUp',
     description: {
-      pt: 'Gerenciador local de projetos com Docker: sobe, para e organiza containers do dia a dia.',
-      en: 'Local Docker project manager: start, stop and organize your day-to-day containers.'
+      pt: 'Gerenciador local de bancos PostgreSQL e MySQL com Docker: inicia, para, testa e mostra logs, com URLs JDBC prontas.',
+      en: 'Local PostgreSQL and MySQL database manager with Docker: start, stop, test and show logs, with ready-to-use JDBC URLs.'
     },
-    tags: ['Java', 'Docker'],
+    tags: ['Java', 'Docker', 'PostgreSQL', 'MySQL', 'JDBC', 'Maven'],
     url: 'https://github.com/AntonioSena0/DevUp'
   },
   {
