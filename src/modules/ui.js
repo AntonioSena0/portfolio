@@ -32,8 +32,8 @@ export function applyLang() {
   document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR'
   document.title =
     lang === 'en'
-      ? 'Antonio Sena — Back-end Java Developer'
-      : 'Antonio Sena — Desenvolvedor Back-end Java'
+      ? 'Antonio Sena — Backend Engineer'
+      : 'Antonio Sena — Backend Engineer'
 
   document.querySelectorAll('[data-i18n-pt]').forEach((element) => {
     element.textContent = lang === 'en' ? element.dataset.i18nEn : element.dataset.i18nPt
@@ -92,15 +92,20 @@ const ARISTOTLE_AUTHOR = { pt: 'Aristóteles, Ética a Nicômaco', en: 'Aristotl
 const EMAIL = 'antonioneto.developer@gmail.com'
 
 const SKILLS = [
-  'Java',
-  'Spring Boot',
-  'Laravel',
-  'PostgreSQL',
-  'MySQL',
-  'Docker',
-  'REST API',
-  'Arquitetura de Software',
-  'Design de Sistemas'
+  { pt: 'Java', en: 'Java' },
+  { pt: 'Spring Boot', en: 'Spring Boot' },
+  { pt: 'Laravel', en: 'Laravel' },
+  { pt: 'PostgreSQL', en: 'PostgreSQL' },
+  { pt: 'MySQL', en: 'MySQL' },
+  { pt: 'MongoDB', en: 'MongoDB' },
+  { pt: 'Redis', en: 'Redis' },
+  { pt: 'RabbitMQ', en: 'RabbitMQ' },
+  { pt: 'Docker', en: 'Docker' },
+  { pt: 'Docker Compose', en: 'Docker Compose' },
+  { pt: 'Nginx', en: 'Nginx' },
+  { pt: 'REST API', en: 'REST API' },
+  { pt: 'Arquitetura de Software', en: 'Software Architecture' },
+  { pt: 'Design de Sistemas', en: 'Systems Design' }
 ]
 
 export function renderApp() {
@@ -219,18 +224,17 @@ function heroSection() {
       <div class="hero-main">
         <div class="hero-intro">
           <h1 class="hero-name">Antonio Sena</h1>
-          <p class="hero-role" ${t('Desenvolvedor Back-end', 'Back-end Developer')}>Desenvolvedor Back-end</p>
+          <p class="hero-role">Backend Engineer</p>
         </div>
       </div>
 
       <div class="hero-copy">
         <p class="hero-desc" ${t(
-          'Java, Spring Boot e Docker. Estudante de Desenvolvimento de Sistemas na ETEC da Zona Leste, com interesse em arquitetura de software e design de sistemas.',
-          'Java, Spring Boot and Docker. Systems Development student at ETEC da Zona Leste, interested in software architecture and system design.'
+          'Java, Spring Boot, Docker e PostgreSQL. Backend Engineer com foco em arquitetura de software e design de sistemas.',
+          'Java, Spring Boot, Docker and PostgreSQL. Backend Engineer focused on software architecture and system design.'
         )}>
-          Java, Spring Boot e Docker. Estudante de Desenvolvimento de Sistemas
-          na ETEC da Zona Leste, com interesse em arquitetura de software e
-          design de sistemas.
+          Java, Spring Boot, Docker e PostgreSQL. Backend Engineer com foco em
+          arquitetura de software e design de sistemas.
         </p>
         <p class="hero-hint" ${t(
           'Passe o cursor sobre o retrato. Clique para mandar uma onda.',
@@ -240,6 +244,8 @@ function heroSection() {
           <li>Java</li>
           <li>Spring</li>
           <li>Docker</li>
+          <li>PostgreSQL</li>
+          <li>RabbitMQ</li>
         </ul>
       </div>
 
@@ -262,28 +268,27 @@ function aboutSection() {
       <div class="about">
         <div class="about-text">
           <p class="lead" ${t(
-            'Desenvolvo back-end em Java com Spring Boot. Também trabalho com Laravel e JavaScript quando o projeto pede.',
-            'I build back ends in Java with Spring Boot. I also work with Laravel and JavaScript when the project calls for it.'
+            'Sou Backend Engineer e desenvolvo serviços em Java com Spring Boot. Também trabalho com Laravel e JavaScript quando o projeto pede.',
+            'I am a Backend Engineer and build services in Java with Spring Boot. I also work with Laravel and JavaScript when the project calls for it.'
           )}>
-            Desenvolvo back-end em Java com Spring Boot. Também trabalho com
-            Laravel e JavaScript quando o projeto pede.
+            Sou Backend Engineer e desenvolvo serviços em Java com Spring Boot.
+            Também trabalho com Laravel e JavaScript quando o projeto pede.
           </p>
           <p ${t(
-            'Estou no curso de Desenvolvimento de Sistemas na ETEC da Zona Leste. Meu interesse vai além de fazer o código rodar: quero entender por que uma decisão de projeto é tomada, o que ela custa e quando deixa de valer a pena.',
-            'I am taking the Systems Development course at ETEC da Zona Leste. My interest goes beyond making code run: I want to understand why a design decision is made, what it costs and when it stops being worth it.'
+            'Concluí o curso Técnico em Desenvolvimento de Sistemas na ETEC da Zona Leste e vou ingressar em Análise e Desenvolvimento de Sistemas na FATEC. Meu interesse vai além de fazer o código rodar: quero entender por que uma decisão de projeto é tomada, o que ela custa e quando deixa de valer a pena.',
+            'I completed the Systems Development Technician program at ETEC da Zona Leste and I am starting Analysis and Development of Systems at FATEC. My interest goes beyond making code run: I want to understand why a design decision is made, what it costs and when it stops being worth it.'
           )}>
-            Estou no curso de Desenvolvimento de Sistemas na ETEC da Zona Leste.
-            Meu interesse vai além de fazer o código rodar: quero entender por que
-            uma decisão de projeto é tomada, o que ela custa e quando deixa de valer
-            a pena.
+            Concluí o curso Técnico em Desenvolvimento de Sistemas na ETEC da Zona
+            Leste e vou ingressar em Análise e Desenvolvimento de Sistemas na FATEC.
+            Meu interesse vai além de fazer o código rodar: quero entender por que uma
+            decisão de projeto é tomada, o que ela custa e quando deixa de valer a pena.
           </p>
           <p ${t(
-            'Arquitetura de software e design de sistemas são áreas que estudo continuamente. Não me considero especialista nelas — estou aprendendo, e uso cada projeto como forma de praticar esses conceitos.',
-            'Software architecture and system design are fields I study continuously. I do not consider myself an expert in them — I am learning, and I use every project as a way to practice these concepts.'
+            'Arquitetura de software e design de sistemas são áreas que estudo continuamente e aplico em cada projeto, de bancos de dados a mensageria.',
+            'Software architecture and system design are fields I study continuously and apply in every project, from databases to messaging.'
           )}>
             Arquitetura de software e design de sistemas são áreas que estudo
-            continuamente. Não me considero especialista nelas — estou aprendendo,
-            e uso cada projeto como forma de praticar esses conceitos.
+            continuamente e aplico em cada projeto, de bancos de dados a mensageria.
           </p>
 
           <div class="about-actions">
@@ -296,10 +301,10 @@ function aboutSection() {
           <img class="about-photo" src="/media/portrait-crop.jpg" ${alt('Retrato de Antonio Sena', 'Portrait of Antonio Sena')} alt="Retrato de Antonio Sena" loading="lazy">
           <h3>Stack</h3>
           <ul class="skill-list">
-            ${SKILLS.map(skill => `<li>${skill}</li>`).join('')}
+            ${SKILLS.map(skill => `<li ${t(skill.pt, skill.en)}>${skill.pt}</li>`).join('')}
           </ul>
           <div class="about-meta">
-            <span>ETEC Zona Leste</span>
+            <span>FATEC · ADS</span>
             <span>São Paulo, BR</span>
           </div>
         </aside>

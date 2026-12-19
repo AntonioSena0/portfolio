@@ -4,10 +4,10 @@ export const projects = [
     name: 'software-architecture',
     title: 'Software Architecture',
     description: {
-      pt: 'Laboratório para praticar arquitetura de software: implementação de padrões e organização de projetos em Java e Spring.',
-      en: 'A lab for practicing software design: implementing patterns and organizing projects in Java and Spring.'
+      pt: 'Laboratório de arquitetura de software: compara arquiteturas em camadas, Clean, Hexagonal e monólito modular, com DDD, eventos, CQRS/Event Sourcing e APIs stateless.',
+      en: 'Software architecture lab: compares layered, Clean, Hexagonal and modular monolith architectures, with DDD, events, CQRS/Event Sourcing and stateless APIs.'
     },
-    tags: ['Java', 'Spring', 'Docker', 'Design de Sistemas'],
+    tags: ['Java', 'Spring Boot', 'PostgreSQL', 'MongoDB', 'Redis', 'Nginx', 'Docker'],
     url: 'https://github.com/AntonioSena0/software-architecture'
   },
   {
@@ -18,7 +18,7 @@ export const projects = [
       pt: 'Detecta objetos pela câmera e traduz para o idioma que você está aprendendo, com vocabulário, avatar e acompanhamento de progresso.',
       en: 'Detects objects through the camera and translates them into the language you are learning, with vocabulary, avatar and progress tracking.'
     },
-    tags: ['Dart', 'Flutter', 'Java', 'Spring', 'Docker', 'RabbitMQ'],
+    tags: ['Dart', 'Flutter', 'Java', 'Spring', 'Next.js', 'PostgreSQL', 'Docker', 'RabbitMQ'],
     url: 'https://github.com/AntonioSena0/Lumin'
   },
   {

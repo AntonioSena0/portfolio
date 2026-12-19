@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Portfólio de Antonio Sena — Desenvolvedor Back-end Java",
+  "description": "Portfólio de Antonio Sena — Backend Engineer Java",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
