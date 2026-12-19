@@ -1,6 +1,6 @@
 # Portfólio — Antonio Sena
 
-Site pessoal de Antonio Sena, desenvolvedor back-end Java.
+Site pessoal de Antonio Sena, backend engineer Java.
 
 ## Stack do site
 
@@ -14,9 +14,9 @@ Site pessoal de Antonio Sena, desenvolvedor back-end Java.
 
 | Projeto | Tecnologias |
 | --- | --- |
-| [Software Architecture](https://github.com/AntonioSena0/software-architecture) | Java, Spring, Docker |
-| [Lumin](https://github.com/AntonioSena0/Lumin) | Java, Spring, Docker, RabbitMQ |
-| [DevUp](https://github.com/AntonioSena0/DevUp) | Java, Docker |
+| [Software Architecture](https://github.com/AntonioSena0/software-architecture) | Java, Spring Boot, PostgreSQL, MongoDB, Redis, Nginx, Docker |
+| [Lumin](https://github.com/AntonioSena0/Lumin) | Java, Spring, Flutter, Next.js, PostgreSQL, RabbitMQ, Docker |
+| [DevUp](https://github.com/AntonioSena0/DevUp) | Java, Docker, PostgreSQL, MySQL, JDBC, Maven |
 | [Orbit](https://github.com/AntonioSena0/Orbit) | Java, Spring, TypeScript, Next.js, Docker |
 | [Glint](https://github.com/AntonioSena0/Glint) | Laravel, Blade, JavaScript |
 
